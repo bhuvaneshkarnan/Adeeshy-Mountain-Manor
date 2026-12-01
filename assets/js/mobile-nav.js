@@ -652,6 +652,242 @@
     return false;
   }, true);
 
+  // 0b. Universal SPA-safe Inquiry & Reservation Form Dispatcher
+  const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/Adeeshymountainmanor@gmail.com';
+  const CONCIERGE_WHATSAPP = 'https://wa.me/919791888016';
+
+  function buildWhatsAppUrl(text) {
+    return CONCIERGE_WHATSAPP + '?text=' + encodeURIComponent(text);
+  }
+
+  function showFormFeedback(box, isError, titleText, bodyHtml, waUrl) {
+    if (!box) return;
+    box.style.display = 'block';
+    const heading = box.querySelector('h4');
+    const para = box.querySelector('p');
+    if (heading) {
+      heading.textContent = titleText;
+      heading.style.color = isError ? '#FFD27D' : (box.id === 'form-success-message' ? '#FFFFFF' : '#C8A27A');
+    }
+    if (para) {
+      para.innerHTML = bodyHtml;
+    }
+    box.style.borderColor = isError ? '#D97706' : '#C8A27A';
+    let waLink = box.querySelector('#whatsapp-confirm-btn, .estate-wa-fallback');
+    if (waUrl) {
+      if (!waLink) {
+        waLink = document.createElement('a');
+        waLink.className = 'estate-wa-fallback';
+        waLink.target = '_blank';
+        waLink.rel = 'noopener';
+        waLink.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;background:#25D366;color:#FFFFFF;font-weight:700;padding:0.75rem 1.4rem;border-radius:6px;text-decoration:none;font-size:0.86rem;letter-spacing:0.05em;text-transform:uppercase;margin-top:0.85rem;';
+        waLink.innerHTML = '<span>Connect via WhatsApp (24/7) &rarr;</span>';
+        box.appendChild(waLink);
+      }
+      waLink.href = waUrl;
+      waLink.style.display = 'inline-flex';
+    }
+  }
+
+  function dispatchFormSubmit(endpoint, formData) {
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: formData
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        const failed = !res.ok || data.success === false || data.success === 'false';
+        return { ok: !failed, status: res.status, data: data };
+      });
+    });
+  }
+
+  document.addEventListener('submit', function (e) {
+    const form = e.target;
+    if (!form || (form.id !== 'estate-contact-form' && form.id !== 'enquiry-form')) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    if (form.dataset.submitting === 'true') return;
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const origBtnText = submitBtn ? submitBtn.innerHTML : '';
+
+    if (form.id === 'estate-contact-form') {
+      const name = (form.querySelector('#contact-name')?.value || '').trim();
+      const email = (form.querySelector('#contact-email')?.value || '').trim();
+      const phone = (form.querySelector('#contact-phone')?.value || '').trim();
+      const suiteSelect = form.querySelector('#contact-suite');
+      const suiteText = suiteSelect && suiteSelect.selectedIndex >= 0
+        ? suiteSelect.options[suiteSelect.selectedIndex].text
+        : 'Adeeshy Manor Suite';
+      const message = (form.querySelector('#contact-message')?.value || '').trim();
+      const consentEl = form.querySelector('#privacy-consent');
+      const consent = consentEl ? consentEl.checked : false;
+
+      if (!consent) {
+        alert('Please check the agreement box to consent to concierge communication.');
+        if (consentEl) consentEl.focus();
+        return;
+      }
+
+      form.dataset.submitting = 'true';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Sending Inquiry...';
+      }
+
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('email', email);
+      formData.append('phone', phone);
+      formData.append('preferred_sanctuary', suiteText);
+      formData.append('message', message || 'Standard Stay Inquiry');
+      formData.append('_subject', 'New Reservation Inquiry: ' + name + ' - Adeeshy Mountain Manor');
+      formData.append('_replyto', email);
+      formData.append('_template', 'table');
+      formData.append('_captcha', 'false');
+
+      const waUrl = buildWhatsAppUrl(
+        'Hello Adeeshy Manor Concierge,\n\nI have submitted a reservation inquiry:\n*Name:* ' + name +
+        '\n*Email:* ' + email +
+        '\n*Phone:* ' + phone +
+        '\n*Sanctuary:* ' + suiteText +
+        '\n*Details:* ' + (message || 'Standard Stay Inquiry') +
+        '\n\nPlease confirm availability and details.'
+      );
+      const feedbackBox = document.getElementById('form-success-message');
+
+      dispatchFormSubmit(FORMSUBMIT_ENDPOINT, formData)
+        .then(function (result) {
+          form.dataset.submitting = 'false';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnText;
+          }
+          if (result.ok) {
+            form.reset();
+            showFormFeedback(
+              feedbackBox,
+              false,
+              'Inquiry Dispatched Successfully',
+              'Your reservation inquiry has been sent directly to <strong>Adeeshymountainmanor@gmail.com</strong>.<br>Our concierge team will contact you within 2 hours.',
+              waUrl
+            );
+            if (feedbackBox && form.contains(feedbackBox)) {
+              Array.prototype.forEach.call(form.children, function (child) {
+                if (child !== feedbackBox) child.style.display = 'none';
+              });
+            } else {
+              form.style.display = 'none';
+            }
+          } else {
+            showFormFeedback(
+              feedbackBox,
+              true,
+              'Could Not Confirm Email Delivery',
+              'We could not verify automated email dispatch at this moment. Please tap below to send your pre-filled inquiry directly on WhatsApp or email <a href="mailto:Adeeshymountainmanor@gmail.com" style="color:#D4AF37;">Adeeshymountainmanor@gmail.com</a>.',
+              waUrl
+            );
+          }
+        })
+        .catch(function () {
+          form.dataset.submitting = 'false';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnText;
+          }
+          showFormFeedback(
+            feedbackBox,
+            true,
+            'Connection Interrupted',
+            'Unable to reach the mail server right now. Please tap below to send your pre-filled inquiry instantly on WhatsApp or email <a href="mailto:Adeeshymountainmanor@gmail.com" style="color:#D4AF37;">Adeeshymountainmanor@gmail.com</a>.',
+            waUrl
+          );
+        });
+      return;
+    }
+
+    if (form.id === 'enquiry-form') {
+      const firstName = (form.querySelector('#first-name')?.value || '').trim();
+      const lastName = (form.querySelector('#last-name')?.value || '').trim();
+      const email = (form.querySelector('#email-id')?.value || '').trim();
+      const phone = (form.querySelector('#phone-no')?.value || '').trim();
+      const message = (form.querySelector('#your-enquiry')?.value || '').trim();
+      const fullName = (firstName + ' ' + lastName).trim() || 'Guest';
+
+      form.dataset.submitting = 'true';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Sending Enquiry...';
+      }
+
+      const formData = new FormData();
+      formData.append('name', fullName);
+      formData.append('first_name', firstName);
+      formData.append('last_name', lastName);
+      formData.append('email', email);
+      formData.append('phone', phone);
+      formData.append('message', message);
+      formData.append('_subject', 'New Homepage Enquiry: ' + fullName + ' - Adeeshy Mountain Manor');
+      formData.append('_replyto', email);
+      formData.append('_template', 'table');
+      formData.append('_captcha', 'false');
+
+      const waUrl = buildWhatsAppUrl(
+        'Hello Adeeshy Manor Concierge,\n\nI have submitted a homepage enquiry:\n*Name:* ' + fullName +
+        '\n*Email:* ' + email +
+        '\n*Phone:* ' + phone +
+        '\n*Enquiry:* ' + message
+      );
+      const successBox = document.getElementById('enquiry-success');
+
+      dispatchFormSubmit(FORMSUBMIT_ENDPOINT, formData)
+        .then(function (result) {
+          form.dataset.submitting = 'false';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnText;
+          }
+          if (result.ok) {
+            form.reset();
+            showFormFeedback(
+              successBox,
+              false,
+              'Enquiry Received',
+              'Thank you! Your enquiry has been sent to <strong>Adeeshymountainmanor@gmail.com</strong>. Our concierge team at Adeeshy Manor will reach out to you within 2 hours.',
+              waUrl
+            );
+          } else {
+            showFormFeedback(
+              successBox,
+              true,
+              'Could Not Confirm Email Delivery',
+              'We could not verify automated email dispatch right now. Please tap below to message our concierge directly on WhatsApp with your details.',
+              waUrl
+            );
+          }
+        })
+        .catch(function () {
+          form.dataset.submitting = 'false';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnText;
+          }
+          showFormFeedback(
+            successBox,
+            true,
+            'Connection Interrupted',
+            'Unable to reach the mail server right now. Please tap below to send your enquiry instantly on WhatsApp.',
+            waUrl
+          );
+        });
+    }
+  }, true);
+
   // 1. DOM ready & window load
   function onReady() {
     initDrawerContent();

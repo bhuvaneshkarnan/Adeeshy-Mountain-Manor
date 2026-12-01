@@ -2992,5 +2992,8 @@ input[type="checkbox"]#privacy-consent,
   flex-shrink: 0 !important;
   margin: 2px 0 0 0 !important;
   cursor: pointer !important;
+  border: 1.5px solid #D4AF37 !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-radius: 4px !important;
   accent-color: #D4AF37 !important;
 }
