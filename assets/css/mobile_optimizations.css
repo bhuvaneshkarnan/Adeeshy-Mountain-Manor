@@ -490,170 +490,91 @@ a, p, span, h1, h2, h3, h4, h5, h6,
 
 
 
-  /* Hamburger Menu Toggle (Left) - Apple HIG 44x44px touch target */
-
+  /* Hamburger Menu Toggle (Left) - Prominent accessible target */
   .nav-menu-button-wrapper {
-
     display: flex !important;
-
     align-items: center !important;
-
     justify-content: flex-start !important;
-
-    flex: 0 0 44px !important;
-
-    width: 44px !important;
-
-    height: 44px !important;
-
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 48px !important;
     z-index: 10002 !important;
-
     margin: 0 !important;
-
   }
-
-
 
   .nav-menu-button {
-
     display: flex !important;
-
     align-items: center !important;
-
     justify-content: center !important;
-
-    width: 44px !important;
-
-    height: 44px !important;
-
-    min-width: 44px !important;
-
-    min-height: 44px !important;
-
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
     padding: 0 !important;
-
     margin: 0 !important;
-
     cursor: pointer !important;
-
-    background: transparent !important;
-
-    border: none !important;
-
+    background: rgba(200, 162, 122, 0.14) !important;
+    border: 1.5px solid rgba(240, 222, 201, 0.58) !important;
     outline: none !important;
-
-    border-radius: 8px !important;
-
-    transition: background 0.2s ease !important;
-
+    border-radius: 10px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    transition: background 0.2s ease, border-color 0.2s ease !important;
     pointer-events: auto !important;
-
     touch-action: manipulation !important;
-
     -webkit-tap-highlight-color: transparent !important;
-
   }
-
-
 
   .nav-menu-button * {
-
     pointer-events: none !important;
-
   }
-
-
 
   .nav-menu-button:active {
-
-    background: rgba(200, 162, 122, 0.15) !important;
-
+    background: rgba(200, 162, 122, 0.26) !important;
+    border-color: #F4E0C4 !important;
   }
-
-
 
   .nav-menu-text {
-
     display: none !important;
-
   }
-
-
 
   .nav-menu-icon {
-
     display: flex !important;
-
     flex-direction: column !important;
-
     justify-content: center !important;
-
     align-items: center !important;
-
-    gap: 5px !important;
-
-    width: 24px !important;
-
-    height: 24px !important;
-
+    gap: 6px !important;
+    width: 28px !important;
+    height: 28px !important;
     position: relative !important;
-
   }
-
-
 
   .nav-menu-line {
-
-    background-color: #C8A27A !important;
-
-    height: 2px !important;
-
-    width: 20px !important;
-
-    border-radius: 2px !important;
-
+    background-color: #F4E0C4 !important;
+    height: 3px !important;
+    width: 26px !important;
+    border-radius: 3px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease !important;
-
     transform-origin: center !important;
-
   }
-
-
 
   /* Animated Hamburger to X when open */
-
   .nav-menu-button:not(.is-active) .nav-menu-line {
-
     transform: none !important;
-
     opacity: 1 !important;
-
   }
-
-
 
   .nav-menu-button.is-active .nav-menu-line:nth-child(1) {
-
-    transform: translateY(7px) rotate(45deg) !important;
-
+    transform: translateY(9px) rotate(45deg) !important;
   }
-
-
 
   .nav-menu-button.is-active .nav-menu-line:nth-child(2) {
-
     opacity: 0 !important;
-
     transform: scaleX(0) !important;
-
   }
 
-
-
   .nav-menu-button.is-active .nav-menu-line:nth-child(3) {
-
-    transform: translateY(-7px) rotate(-45deg) !important;
-
+    transform: translateY(-9px) rotate(-45deg) !important;
   }
 
 
@@ -683,8 +604,8 @@ a, p, span, h1, h2, h3, h4, h5, h6,
 
 
   .logo-nav {
-    max-height: 50px !important;
-    max-width: 215px !important;
+    max-height: 46px !important;
+    max-width: 192px !important;
     width: auto !important;
     height: auto !important;
     object-fit: contain !important;
@@ -2272,10 +2193,11 @@ a, p, span, h1, h2, h3, h4, h5, h6,
   .drone-video-hero {
     position: relative !important;
     width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 16 / 9 !important;
-    min-height: unset !important;
-    max-height: unset !important;
+    height: 60svh !important;
+    height: 60dvh !important;
+    min-height: 380px !important;
+    max-height: 540px !important;
+    aspect-ratio: auto !important;
     overflow: hidden !important;
     background: #031109 !important;
     margin-bottom: 0 !important;
@@ -2287,8 +2209,8 @@ a, p, span, h1, h2, h3, h4, h5, h6,
     left: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    object-fit: contain !important;
-    object-position: center !important;
+    object-fit: cover !important;
+    object-position: center center !important;
     background: #031109 !important;
   }
 

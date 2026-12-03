@@ -653,7 +653,8 @@
   }, true);
 
   // 0b. Universal SPA-safe Inquiry & Reservation Form Dispatcher
-  const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/Adeeshymountainmanor@gmail.com';
+  const SAME_ORIGIN_MAILER = '/api/send-inquiry';
+  const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/adeeshymountainmanor@gmail.com';
   const CONCIERGE_WHATSAPP = 'https://wa.me/919791888016';
 
   function buildWhatsAppUrl(text) {
@@ -663,6 +664,11 @@
   function showFormFeedback(box, isError, titleText, bodyHtml, waUrl) {
     if (!box) return;
     box.style.display = 'block';
+    const iconDiv = box.querySelector('div:first-child');
+    if (iconDiv && box.id === 'form-success-message') {
+      iconDiv.innerHTML = isError ? '&#9888;' : '&#10004;';
+      iconDiv.style.color = isError ? '#FFD27D' : '#D4AF37';
+    }
     const heading = box.querySelector('h4');
     const para = box.querySelector('p');
     if (heading) {
@@ -689,17 +695,38 @@
     }
   }
 
-  function dispatchFormSubmit(endpoint, formData) {
-    return fetch(endpoint, {
+  function postJsonEndpoint(url, payload, opts) {
+    return fetch(url, Object.assign({
       method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: formData
-    }).then(function (res) {
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    }, opts || {})).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         const failed = !res.ok || data.success === false || data.success === 'false';
         return { ok: !failed, status: res.status, data: data };
       });
     });
+  }
+
+  function dispatchFormSubmit(payload) {
+    return postJsonEndpoint(SAME_ORIGIN_MAILER, payload)
+      .then(function (result) {
+        if (result.ok) return result;
+        if (result.status === 404 || result.status === 405 || result.status === 501) {
+          return postJsonEndpoint(FORMSUBMIT_ENDPOINT, payload, {
+            referrerPolicy: 'strict-origin-when-cross-origin'
+          });
+        }
+        return result;
+      })
+      .catch(function () {
+        return postJsonEndpoint(FORMSUBMIT_ENDPOINT, payload, {
+          referrerPolicy: 'strict-origin-when-cross-origin'
+        });
+      });
   }
 
   document.addEventListener('submit', function (e) {
@@ -717,14 +744,18 @@
     const origBtnText = submitBtn ? submitBtn.innerHTML : '';
 
     if (form.id === 'estate-contact-form') {
-      const name = (form.querySelector('#contact-name')?.value || '').trim();
-      const email = (form.querySelector('#contact-email')?.value || '').trim();
-      const phone = (form.querySelector('#contact-phone')?.value || '').trim();
+      const nameEl = form.querySelector('#contact-name');
+      const emailEl = form.querySelector('#contact-email');
+      const phoneEl = form.querySelector('#contact-phone');
+      const msgEl = form.querySelector('#contact-message');
+      const name = (nameEl ? nameEl.value : '').trim();
+      const email = (emailEl ? emailEl.value : '').trim();
+      const phone = (phoneEl ? phoneEl.value : '').trim();
       const suiteSelect = form.querySelector('#contact-suite');
       const suiteText = suiteSelect && suiteSelect.selectedIndex >= 0
         ? suiteSelect.options[suiteSelect.selectedIndex].text
         : 'Adeeshy Manor Suite';
-      const message = (form.querySelector('#contact-message')?.value || '').trim();
+      const message = (msgEl ? msgEl.value : '').trim();
       const consentEl = form.querySelector('#privacy-consent');
       const consent = consentEl ? consentEl.checked : false;
 
@@ -740,16 +771,20 @@
         submitBtn.innerHTML = 'Sending Inquiry...';
       }
 
-      const formData = new FormData();
-      formData.append('name', name);
-      formData.append('email', email);
-      formData.append('phone', phone);
-      formData.append('preferred_sanctuary', suiteText);
-      formData.append('message', message || 'Standard Stay Inquiry');
-      formData.append('_subject', 'New Reservation Inquiry: ' + name + ' - Adeeshy Mountain Manor');
-      formData.append('_replyto', email);
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
+      const payload = {
+        name: name,
+        email: email,
+        phone: phone,
+        preferred_sanctuary: suiteText,
+        message: message || 'Standard Stay Inquiry',
+        _subject: 'New Reservation Inquiry: ' + name + ' - Adeeshy Mountain Manor',
+        _replyto: email,
+        _template: 'table',
+        _captcha: 'false'
+      };
+
+      const mailBody = 'Name: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\nSanctuary: ' + suiteText + '\nDetails: ' + (message || 'Standard Stay Inquiry');
+      const mailtoUrl = 'mailto:Adeeshymountainmanor@gmail.com?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(mailBody);
 
       const waUrl = buildWhatsAppUrl(
         'Hello Adeeshy Manor Concierge,\n\nI have submitted a reservation inquiry:\n*Name:* ' + name +
@@ -761,7 +796,7 @@
       );
       const feedbackBox = document.getElementById('form-success-message');
 
-      dispatchFormSubmit(FORMSUBMIT_ENDPOINT, formData)
+      dispatchFormSubmit(payload)
         .then(function (result) {
           form.dataset.submitting = 'false';
           if (submitBtn) {
@@ -789,7 +824,7 @@
               feedbackBox,
               true,
               'Could Not Confirm Email Delivery',
-              'We could not verify automated email dispatch at this moment. Please tap below to send your pre-filled inquiry directly on WhatsApp or email <a href="mailto:Adeeshymountainmanor@gmail.com" style="color:#D4AF37;">Adeeshymountainmanor@gmail.com</a>.',
+              'We could not verify automated email dispatch at this moment. Please tap below to send your pre-filled inquiry on WhatsApp or <a href="' + mailtoUrl + '" style="color:#D4AF37;text-decoration:underline;">open your Email app</a>.',
               waUrl
             );
           }
@@ -804,7 +839,7 @@
             feedbackBox,
             true,
             'Connection Interrupted',
-            'Unable to reach the mail server right now. Please tap below to send your pre-filled inquiry instantly on WhatsApp or email <a href="mailto:Adeeshymountainmanor@gmail.com" style="color:#D4AF37;">Adeeshymountainmanor@gmail.com</a>.',
+            'Unable to reach the mail server right now. Please tap below to send your pre-filled inquiry on WhatsApp or <a href="' + mailtoUrl + '" style="color:#D4AF37;text-decoration:underline;">open your Email app</a>.',
             waUrl
           );
         });
@@ -812,11 +847,16 @@
     }
 
     if (form.id === 'enquiry-form') {
-      const firstName = (form.querySelector('#first-name')?.value || '').trim();
-      const lastName = (form.querySelector('#last-name')?.value || '').trim();
-      const email = (form.querySelector('#email-id')?.value || '').trim();
-      const phone = (form.querySelector('#phone-no')?.value || '').trim();
-      const message = (form.querySelector('#your-enquiry')?.value || '').trim();
+      const fnEl = form.querySelector('#first-name');
+      const lnEl = form.querySelector('#last-name');
+      const emEl = form.querySelector('#email-id');
+      const phEl = form.querySelector('#phone-no');
+      const iqEl = form.querySelector('#your-enquiry');
+      const firstName = (fnEl ? fnEl.value : '').trim();
+      const lastName = (lnEl ? lnEl.value : '').trim();
+      const email = (emEl ? emEl.value : '').trim();
+      const phone = (phEl ? phEl.value : '').trim();
+      const message = (iqEl ? iqEl.value : '').trim();
       const fullName = (firstName + ' ' + lastName).trim() || 'Guest';
 
       form.dataset.submitting = 'true';
@@ -825,17 +865,21 @@
         submitBtn.innerHTML = 'Sending Enquiry...';
       }
 
-      const formData = new FormData();
-      formData.append('name', fullName);
-      formData.append('first_name', firstName);
-      formData.append('last_name', lastName);
-      formData.append('email', email);
-      formData.append('phone', phone);
-      formData.append('message', message);
-      formData.append('_subject', 'New Homepage Enquiry: ' + fullName + ' - Adeeshy Mountain Manor');
-      formData.append('_replyto', email);
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
+      const payload = {
+        name: fullName,
+        first_name: firstName,
+        last_name: lastName,
+        email: email,
+        phone: phone,
+        message: message,
+        _subject: 'New Homepage Enquiry: ' + fullName + ' - Adeeshy Mountain Manor',
+        _replyto: email,
+        _template: 'table',
+        _captcha: 'false'
+      };
+
+      const mailBody = 'Name: ' + fullName + '\nEmail: ' + email + '\nPhone: ' + phone + '\nEnquiry: ' + message;
+      const mailtoUrl = 'mailto:Adeeshymountainmanor@gmail.com?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(mailBody);
 
       const waUrl = buildWhatsAppUrl(
         'Hello Adeeshy Manor Concierge,\n\nI have submitted a homepage enquiry:\n*Name:* ' + fullName +
@@ -845,7 +889,7 @@
       );
       const successBox = document.getElementById('enquiry-success');
 
-      dispatchFormSubmit(FORMSUBMIT_ENDPOINT, formData)
+      dispatchFormSubmit(payload)
         .then(function (result) {
           form.dataset.submitting = 'false';
           if (submitBtn) {
@@ -866,7 +910,7 @@
               successBox,
               true,
               'Could Not Confirm Email Delivery',
-              'We could not verify automated email dispatch right now. Please tap below to message our concierge directly on WhatsApp with your details.',
+              'We could not verify automated email dispatch right now. Please tap below to message our concierge directly on WhatsApp or <a href="' + mailtoUrl + '" style="color:#D4AF37;text-decoration:underline;">open your Email app</a>.',
               waUrl
             );
           }
@@ -881,7 +925,7 @@
             successBox,
             true,
             'Connection Interrupted',
-            'Unable to reach the mail server right now. Please tap below to send your enquiry instantly on WhatsApp.',
+            'Unable to reach the mail server right now. Please tap below to send your enquiry on WhatsApp or <a href="' + mailtoUrl + '" style="color:#D4AF37;text-decoration:underline;">open your Email app</a>.',
             waUrl
           );
         });
