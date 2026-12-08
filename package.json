@@ -17,5 +17,8 @@
     "clone"
   ],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "nodemailer": "^10.6.4"
+  }
 }

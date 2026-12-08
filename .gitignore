@@ -34,4 +34,9 @@ yarn-error.log*
 # Scratch scripts
 scratch/
 
+# Environment variables (never commit API/SMTP keys)
+.env
+.env.*
+
+
 
