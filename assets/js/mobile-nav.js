@@ -777,7 +777,7 @@
         phone: phone,
         preferred_sanctuary: suiteText,
         message: message || 'Standard Stay Inquiry',
-        _subject: 'New Reservation Inquiry: ' + name + ' - Adeeshy Mountain Manor',
+        _subject: 'New Stay Reservation Inquiry from ' + (name || 'Guest') + ' - Adeeshy Mountain Manor',
         _replyto: email,
         _template: 'table',
         _captcha: 'false'
@@ -872,7 +872,7 @@
         email: email,
         phone: phone,
         message: message,
-        _subject: 'New Homepage Enquiry: ' + fullName + ' - Adeeshy Mountain Manor',
+        _subject: 'New Website Inquiry from ' + fullName + ' - Adeeshy Mountain Manor',
         _replyto: email,
         _template: 'table',
         _captcha: 'false'
